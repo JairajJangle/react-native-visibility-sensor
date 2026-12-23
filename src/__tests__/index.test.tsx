@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { Dimensions, StyleSheet, Text } from 'react-native';
+import { Dimensions, StyleSheet, Text, type View } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import {
   VisibilitySensor,
@@ -138,6 +138,10 @@ describe('ref', () => {
     const handle = ref.current!;
 
     expect(typeof handle.getInnerRef()!.measure).toBe('function');
+
+    // Compiles only while the result stays assignable to `View`.
+    const annotated: View | null = handle.getInnerRef();
+    expect(annotated).not.toBeNull();
 
     await unmount();
     expect(ref.current).toBeNull();
