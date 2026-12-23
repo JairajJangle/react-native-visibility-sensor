@@ -10,7 +10,8 @@ module.exports = {
     [
       '@semantic-release/commit-analyzer',
       {
-        preset: 'angular',
+        // Same preset as the release notes, so `feat!:` releases a major
+        preset: 'conventionalcommits',
         releaseRules: [
           { type: 'chore', breaking: true, release: 'major' },
           { type: 'chore', scope: 'breaking', release: 'major' },
