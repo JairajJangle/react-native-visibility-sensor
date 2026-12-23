@@ -1,3 +1,38 @@
+## [1.4.20](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.19...v1.4.20) (2026-12-23)
+
+### Bug Fixes
+
+* **types:** keep getInnerRef assignable to View ([08fd8eb](https://github.com/JairajJangle/react-native-visibility-sensor/commit/08fd8ebc6da003ff764e7522e072a62abadf8d36))
+* **types:** keep getInnerRef typed as the view instance on React Native 0.87+ ([68a482d](https://github.com/JairajJangle/react-native-visibility-sensor/commit/68a482ddef40191f30229b8d058d75446af524ae))
+
+### Documentation
+
+* **changelog:** add missing notes for the latest release ([f18d533](https://github.com/JairajJangle/react-native-visibility-sensor/commit/f18d533370ab96b6e071fe3776471bd7022f8fc9))
+
+### Build System
+
+* **deps:** patch fast-uri advisories via lockfile refresh ([75142d0](https://github.com/JairajJangle/react-native-visibility-sensor/commit/75142d0e148b3c6d924d736f83b5421acb198ac0))
+
+### Miscellaneous Chores
+
+* **deps:** bump cross-spawn, terser and ws ([adca200](https://github.com/JairajJangle/react-native-visibility-sensor/commit/adca2001e39c016a122798c3a3faf7e1874b2957))
+* **deps:** bump postcss-selector-parser and semver ([909fb34](https://github.com/JairajJangle/react-native-visibility-sensor/commit/909fb34a8e369bbbefcf7271e21b2d98f39ec6fe))
+* **deps:** bump release-it to 21 and node to 24.24.0 ([76a7add](https://github.com/JairajJangle/react-native-visibility-sensor/commit/76a7add6b8804a29a60769991381a5cffb064535))
+* **deps:** bump vulnerable transitive deps ([f938e3e](https://github.com/JairajJangle/react-native-visibility-sensor/commit/f938e3e48513bf370ec631de5802aa0ac34b1afb))
+* **deps:** move linting to @react-native/eslint-config and eslint 9 ([d362c9c](https://github.com/JairajJangle/react-native-visibility-sensor/commit/d362c9c51bfa10ad71e5eca06268b16787fc7243))
+* **deps:** replace metro-react-native-babel-preset ([a73f947](https://github.com/JairajJangle/react-native-visibility-sensor/commit/a73f947c345cb547c35607acbcbc9c4945e40f33))
+* **deps:** upgrade the example to Expo SDK 58 and React Native 0.88 ([cc50539](https://github.com/JairajJangle/react-native-visibility-sensor/commit/cc50539a07564698586366fc46d1891fce457166))
+
+### Continuous Integration
+
+* release a major for breaking commits ([33475df](https://github.com/JairajJangle/react-native-visibility-sensor/commit/33475dfcd87e480f6022a1b5432eb26b0eb4eb1f))
+* **release:** list every commit type in release notes ([40b1c8d](https://github.com/JairajJangle/react-native-visibility-sensor/commit/40b1c8d36850160aaf56d2d0c65e58f442b95e34))
+* **release:** stop publishing releases for chore(deps) commits ([1477bca](https://github.com/JairajJangle/react-native-visibility-sensor/commit/1477bcadcae9b9e0308f0b2ee1b92b9bcddebbf1))
+
+### Tests
+
+* cover the VisibilitySensor behaviour ([82203ab](https://github.com/JairajJangle/react-native-visibility-sensor/commit/82203abb501462b9ddf879c1ddceb6cdc1efe298))
+
 ## [1.4.19](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.18...v1.4.19) (2026-10-25)
 
 ### Miscellaneous Chores
