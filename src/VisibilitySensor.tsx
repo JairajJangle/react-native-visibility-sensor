@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import type {
+  InnerViewRef,
   VisibilitySensorRef,
   VisibilitySensorProps,
   RectDimensionsState,
@@ -55,7 +56,7 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
 
     const window = useWindowDimensions();
 
-    const localRef = useRef<View>(null);
+    const localRef = useRef<InnerViewRef>(null);
     const isMountedRef = useRef(true);
     const measurementStateRef = useRef<MeasurementState>(MeasurementState.IDLE);
     const lastPercentRef = useRef<number | undefined>(undefined);

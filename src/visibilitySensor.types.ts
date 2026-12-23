@@ -1,4 +1,9 @@
+import type { ElementRef } from 'react';
 import type { View, ViewProps } from 'react-native';
+
+// The default React Native types declare `View` as a class up to 0.86 and as a
+// function component from 0.87, where the `View` type is no longer the instance.
+export type InnerViewRef = ElementRef<typeof View>;
 
 export interface VisibilitySensorProps extends ViewProps {
   onChange: (visible: boolean) => void;
@@ -10,7 +15,7 @@ export interface VisibilitySensorProps extends ViewProps {
 }
 
 export interface VisibilitySensorRef {
-  getInnerRef: () => View | null;
+  getInnerRef: () => InnerViewRef | null;
 }
 
 export interface VisibilitySensorThreshold {
