@@ -69,8 +69,10 @@
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/github": "^12.0.6",
     "@semantic-release/npm": "^13.1.5",
+    "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.14",
     "@types/react": "~18.3.28",
+    "@types/react-test-renderer": "^18",
     "commitlint": "^19.8.1",
     "conventional-changelog-angular": "^9.4.0",
     "conventional-changelog-conventionalcommits": "^9.3.1",
@@ -83,6 +85,7 @@
     "react": "18.3.1",
     "react-native": "0.76.9",
     "react-native-builder-bob": "^0.30.3",
+    "react-test-renderer": "18.3.1",
     "release-it": "^21.3.0",
     "semantic-release": "^25.0.3",
     "typescript": "5.9.3"
