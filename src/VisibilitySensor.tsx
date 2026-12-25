@@ -10,6 +10,7 @@ import { useWindowDimensions, View } from 'react-native';
 import type {
   InnerViewRef,
   VisibilitySensorRef,
+  VisibilitySensorPosition,
   VisibilitySensorProps,
   RectDimensionsState,
 } from './visibilitySensor.types';
@@ -42,6 +43,7 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
     const {
       onChange,
       onPercentChange,
+      onPositionChange,
       disabled = false,
       triggerOnce = false,
       delay,
@@ -60,6 +62,9 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
     const isMountedRef = useRef(true);
     const measurementStateRef = useRef<MeasurementState>(MeasurementState.IDLE);
     const lastPercentRef = useRef<number | undefined>(undefined);
+    const lastPositionRef = useRef<VisibilitySensorPosition | undefined>(
+      undefined
+    );
     // Window size used by the last visibility check
     const checkedWindowRef = useRef(window);
 
@@ -264,6 +269,35 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
         }
       }
 
+      if (!isVisible) {
+        // Report the position again when the view comes back
+        lastPositionRef.current = undefined;
+      } else if (onPositionChange) {
+        const left = threshold.left || 0;
+        const top = threshold.top || 0;
+        const viewportWidth = window.width - left - (threshold.right || 0);
+        const viewportHeight = window.height - top - (threshold.bottom || 0);
+        const centerX =
+          (rectDimensions.rectLeft + rectDimensions.rectRight) / 2;
+        const centerY =
+          (rectDimensions.rectTop + rectDimensions.rectBottom) / 2;
+        const position = {
+          x: (centerX - left) / viewportWidth,
+          y: (centerY - top) / viewportHeight,
+        };
+
+        // Only fire callback if the position has changed. Thresholds can leave no viewport
+        if (
+          viewportWidth > 0 &&
+          viewportHeight > 0 &&
+          (lastPositionRef.current?.x !== position.x ||
+            lastPositionRef.current?.y !== position.y)
+        ) {
+          lastPositionRef.current = position;
+          onPositionChange(position);
+        }
+      }
+
       if (lastValue !== isVisible) {
         setLastValue(isVisible);
         onChange(isVisible);
@@ -277,6 +311,7 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
       lastValue,
       active,
       onPercentChange,
+      onPositionChange,
       threshold,
       onChange,
       triggerOnce,

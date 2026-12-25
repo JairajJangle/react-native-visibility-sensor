@@ -1,4 +1,4 @@
-import React, { createRef } from 'react';
+import React, { createRef, useState } from 'react';
 import { Dimensions, StyleSheet, Text, type View } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import {
@@ -508,5 +508,163 @@ describe('triggerOnce', () => {
     await advance(DEFAULT_INTERVAL);
 
     expect(onChange.mock.calls).toEqual([[false], [true]]);
+  });
+});
+
+describe('onPositionChange', () => {
+  // WINDOW is 400 x 800
+  it.each<[string, Rect, { x: number; y: number }]>([
+    [
+      'the middle',
+      { x: 100, y: 350, width: 200, height: 100 },
+      { x: 0.5, y: 0.5 },
+    ],
+    [
+      'the top left corner',
+      { x: -100, y: -50, width: 200, height: 100 },
+      { x: 0, y: 0 },
+    ],
+    [
+      'the bottom right corner',
+      { x: 300, y: 750, width: 200, height: 100 },
+      { x: 1, y: 1 },
+    ],
+    [
+      'past the top edge',
+      { x: 100, y: -90, width: 200, height: 100 },
+      { x: 0.5, y: -0.05 },
+    ],
+  ])('reports a view centred on %s', async (_name, rect, expected) => {
+    const onPositionChange = jest.fn();
+    await mountSensor(rect, { onPositionChange });
+    await advance(0);
+    expect(onPositionChange.mock.calls).toEqual([[expected]]);
+  });
+
+  it('measures inside the threshold', async () => {
+    const onPositionChange = jest.fn();
+    await mountSensor(
+      { x: 100, y: 400, width: 200, height: 100 },
+      { onPositionChange, threshold: { top: 100 } }
+    );
+    await advance(0);
+    expect(onPositionChange.mock.calls).toEqual([[{ x: 0.5, y: 0.5 }]]);
+  });
+
+  it('fires only when the position changes', async () => {
+    const onPositionChange = jest.fn();
+    const { moveTo } = await mountSensor(INSIDE, { onPositionChange });
+    await advance(DEFAULT_INTERVAL * 5);
+    expect(onPositionChange).toHaveBeenCalledTimes(1);
+    moveTo({ ...INSIDE, y: 300 });
+    await advance(DEFAULT_INTERVAL * 5);
+    expect(onPositionChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not fire while hidden and fires again on return to the same place', async () => {
+    const onPositionChange = jest.fn();
+    const { moveTo } = await mountSensor(INSIDE, { onPositionChange });
+    await advance(0);
+    moveTo(BELOW);
+    await advance(DEFAULT_INTERVAL);
+    expect(onPositionChange).toHaveBeenCalledTimes(1);
+    moveTo(INSIDE);
+    await advance(DEFAULT_INTERVAL);
+    expect(onPositionChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not fire when the threshold leaves no viewport', async () => {
+    const onPositionChange = jest.fn();
+    const { onChange } = await mountSensor(
+      { x: 100, y: 350, width: 200, height: 100 },
+      { onPositionChange, threshold: { top: 400, bottom: 400 } }
+    );
+    await advance(DEFAULT_INTERVAL * 5);
+    expect(onChange.mock.calls).toEqual([[true]]);
+    expect(onPositionChange).not.toHaveBeenCalled();
+  });
+
+  it('reports a view that stays in place when the window changes', async () => {
+    const onPositionChange = jest.fn();
+    await mountSensor(
+      { x: 100, y: 350, width: 200, height: 100 },
+      { onPositionChange }
+    );
+    await advance(0);
+    const window = { ...WINDOW, width: 800, height: 400 };
+    await act(async () => {
+      Dimensions.set({ window, screen: window });
+    });
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onPositionChange.mock.calls).toEqual([
+      [{ x: 0.5, y: 0.5 }],
+      [{ x: 0.25, y: 1 }],
+    ]);
+  });
+
+  it('does not repeat the position for a new callback', async () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    const { moveTo, update } = await mountSensor(INSIDE, {
+      onPositionChange: first,
+    });
+    await advance(0);
+    await update({ onPositionChange: second });
+    await advance(DEFAULT_INTERVAL);
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).not.toHaveBeenCalled();
+
+    moveTo({ ...INSIDE, y: 300 });
+    await advance(DEFAULT_INTERVAL);
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports to a callback that is added after mounting', async () => {
+    const onPositionChange = jest.fn();
+    const { update } = await mountSensor(INSIDE);
+    await advance(DEFAULT_INTERVAL);
+    await update({ onPositionChange });
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onPositionChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('settles when the callback updates the state of the parent', async () => {
+    const ref = createRef<VisibilitySensorRef>();
+    let renders = 0;
+    const Parent = () => {
+      const [, setPosition] = useState({ x: 0, y: 0 });
+      renders++;
+      return (
+        <VisibilitySensor
+          ref={ref}
+          threshold={{ top: 10 }}
+          onChange={() => {}}
+          onPositionChange={(position) => setPosition({ ...position })}
+        />
+      );
+    };
+    await render(<Parent />);
+    Object.assign(ref.current!.getInnerRef()!, {
+      measure: (callback: MeasureCallback) => callback(0, 0, 200, 100, 0, 100),
+    });
+    await advance(DEFAULT_INTERVAL);
+    const settled = renders;
+    await advance(DEFAULT_INTERVAL * 20);
+
+    expect(renders).toBe(settled);
+  });
+
+  it('does not fire when the view cannot be measured', async () => {
+    const onPositionChange = jest.fn();
+    const { measure } = await mountSensor(INSIDE, { onPositionChange });
+    measure.mockImplementation((callback) =>
+      (callback as unknown as () => void)()
+    );
+    await advance(DEFAULT_INTERVAL * 5);
+
+    expect(onPositionChange).not.toHaveBeenCalled();
   });
 });
