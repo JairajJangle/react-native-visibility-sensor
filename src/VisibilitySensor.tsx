@@ -60,6 +60,8 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
     const isMountedRef = useRef(true);
     const measurementStateRef = useRef<MeasurementState>(MeasurementState.IDLE);
     const lastPercentRef = useRef<number | undefined>(undefined);
+    // Window size used by the last visibility check
+    const checkedWindowRef = useRef(window);
 
     const [rectDimensions, setRectDimensions] = useState<RectDimensionsState>({
       rectTop: 0,
@@ -85,6 +87,13 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
 
       measurementStateRef.current = MeasurementState.MEASURING;
 
+      /* A view can keep its position when the window changes, so its visibility
+      has to be checked again even if the measurement is the same as before */
+      const windowChanged =
+        lastValue !== undefined &&
+        (checkedWindowRef.current.width !== window.width ||
+          checkedWindowRef.current.height !== window.height);
+
       localRef.current?.measure(
         (
           _x: number,
@@ -108,6 +117,7 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
             rectHeight: height,
           };
           if (
+            windowChanged ||
             rectDimensions.rectTop !== dimensions.rectTop ||
             rectDimensions.rectBottom !== dimensions.rectBottom ||
             rectDimensions.rectLeft !== dimensions.rectLeft ||
@@ -123,7 +133,7 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
           measurementStateRef.current = MeasurementState.MEASURED;
         }
       );
-    }, [active, rectDimensions]);
+    }, [active, lastValue, rectDimensions, window]);
 
     useInterval(measureInnerView, delay || 100);
 
@@ -195,6 +205,8 @@ const VisibilitySensor = forwardRef<VisibilitySensorRef, VisibilitySensorProps>(
       ) {
         return;
       }
+
+      checkedWindowRef.current = window;
 
       const isVisible: boolean =
         rectDimensions.rectTop + (threshold.top || 0) <= window.height && // Top edge is within the bottom of the window
