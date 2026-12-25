@@ -65,14 +65,15 @@ export default function VisibilitySensorExample() {
 
 `VisibilitySensorProps` extends `ViewProps` from React Native, which includes common properties for all views, such as `style`, `onLayout`, etc. 
 
-| Property          | Type                                                    | Required | Description                                                  |
-| ----------------- | ------------------------------------------------------- | -------- | ------------------------------------------------------------ |
-| `onChange`        | `(visible: boolean) => void`                            | Yes      | Callback function that fires when visibility changes.        |
-| `onPercentChange` | `(percentVisible: number) => void`                      | No       | Callback function that fires when visibility % changes.      |
-| `disabled`        | `boolean`                                               | No       | If `true`, disables the sensor.                              |
-| `triggerOnce`     | `boolean`                                               | No       | If `true`, the sensor will only trigger once.                |
-| `delay`           | `number` or `undefined`                                 | No       | The delay in milliseconds before the sensor triggers.        |
-| `threshold`       | [VisibilitySensorThreshold](#visibilitysensorthreshold) | No       | Defines the part of the view that must be visible for the sensor to trigger. |
+| Property           | Type                                                                          | Required | Description                                                                  |
+| ------------------ | ----------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------- |
+| `onChange`         | `(visible: boolean) => void`                                                  | Yes      | Callback function that fires when visibility changes.                        |
+| `onPercentChange`  | `(percentVisible: number) => void`                                            | No       | Callback function that fires when visibility % changes.                      |
+| `onPositionChange` | `(position: `[VisibilitySensorPosition](#visibilitysensorposition)`) => void` | No       | Callback function that fires when the position of a visible sensor changes.  |
+| `disabled`         | `boolean`                                                                     | No       | If `true`, disables the sensor.                                              |
+| `triggerOnce`      | `boolean`                                                                     | No       | If `true`, the sensor will only trigger once.                                |
+| `delay`            | `number` or `undefined`                                                       | No       | The delay in milliseconds before the sensor triggers.                        |
+| `threshold`        | [VisibilitySensorThreshold](#visibilitysensorthreshold)                       | No       | Defines the part of the view that must be visible for the sensor to trigger. |
 
 Additionally, all properties from `ViewProps` are also applicable. 
 
@@ -87,11 +88,86 @@ Additionally, all properties from `ViewProps` are also applicable.
 | `left`   | `number` | No       | The left threshold value for visibility.   |
 | `right`  | `number` | No       | The right threshold value for visibility.  |
 
+### VisibilitySensorPosition
+
+The centre of the sensor inside the window, after subtracting the `threshold`. A value is below `0` or above `1` when the centre is outside but a part of the sensor is still visible.
+
+| Property | Type     | Description                                                |
+| -------- | -------- | ---------------------------------------------------------- |
+| `x`      | `number` | `0` is the left edge, `0.5` the middle, `1` the right edge |
+| `y`      | `number` | `0` is the top edge, `0.5` the middle, `1` the bottom edge |
+
+---
+
+## Finding the most central item
+
+`onPositionChange` reports where each visible item is. The item whose `y` is closest to `0.5` is the most central one (use `x` for horizontal lists). This works together with `onChange`, so every item still reports its own visibility.
+
+```tsx
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { FlatList, Text } from 'react-native';
+import { VisibilitySensor } from '@futurejj/react-native-visibility-sensor';
+
+const DATA = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
+
+type ItemProps = {
+  id: string;
+  active: boolean;
+  report: (id: string, distance?: number) => void;
+};
+
+function Item({ id, active, report }: ItemProps) {
+  // Forget the item when the list removes it
+  useEffect(() => () => report(id), [id, report]);
+
+  return (
+    <VisibilitySensor
+      onChange={(visible) => {
+        if (!visible) report(id);
+      }}
+      onPositionChange={({ y }) => report(id, Math.abs(y - 0.5))}
+      style={{ height: 200, backgroundColor: active ? 'gold' : 'white' }}>
+      <Text>{id}</Text>
+    </VisibilitySensor>
+  );
+}
+
+export default function MostCentralItemExample() {
+  const distances = useRef(new Map<string, number>());
+  const [activeId, setActiveId] = useState<string>();
+
+  // useCallback keeps the function stable, so items are only forgotten when they are removed
+  const report = useCallback((id: string, distance?: number) => {
+    if (distance === undefined) {
+      distances.current.delete(id);
+    } else {
+      distances.current.set(id, distance);
+    }
+
+    const [closest] = [...distances.current].sort((a, b) => a[1] - b[1]);
+    setActiveId(closest?.[0]); // renders only when the active item changes
+  }, []);
+
+  return (
+    <FlatList
+      data={DATA}
+      extraData={activeId}
+      keyExtractor={(id) => id}
+      renderItem={({ item }) => (
+        <Item id={item} active={item === activeId} report={report} />
+      )}
+    />
+  );
+}
+```
+
+`onPositionChange` can fire on every measurement while the user scrolls (every 100 ms by default, see `delay`), so avoid updating state on each call.
+
 ---
 
 ## Notes 
 
-1. ⚠️ Facing problem on Android? Refer this discussion: https://github.com/JairajJangle/react-native-visibility-sensor/pull/1#issuecomment-2251569005
+1. ⚠️ On Android with the old React Native architecture, a sensor without its own styles can always be reported as not visible. Set `collapsable={false}` on the `VisibilitySensor` to fix it. Details: https://github.com/JairajJangle/react-native-visibility-sensor/pull/1#issuecomment-2251569005
 
 ## Contributing
 

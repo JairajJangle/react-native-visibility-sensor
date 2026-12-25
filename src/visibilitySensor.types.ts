@@ -10,6 +10,7 @@ export type InnerViewRef = View & ElementRef<typeof View>;
 export interface VisibilitySensorProps extends ViewProps {
   onChange: (visible: boolean) => void;
   onPercentChange?: (percentVisible: number) => void;
+  onPositionChange?: (position: VisibilitySensorPosition) => void;
   disabled?: boolean;
   triggerOnce?: boolean;
   delay?: number | undefined;
@@ -18,6 +19,13 @@ export interface VisibilitySensorProps extends ViewProps {
 
 export interface VisibilitySensorRef {
   getInnerRef: () => InnerViewRef | null;
+}
+
+// Centre of the sensor inside the viewport: 0 is the top or left edge,
+// 0.5 is the middle, 1 is the bottom or right edge
+export interface VisibilitySensorPosition {
+  x: number;
+  y: number;
 }
 
 export interface VisibilitySensorThreshold {

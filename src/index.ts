@@ -1,5 +1,6 @@
 import VisibilitySensor from './VisibilitySensor';
 import type {
+  VisibilitySensorPosition,
   VisibilitySensorProps,
   VisibilitySensorRef,
   VisibilitySensorThreshold,
@@ -7,6 +8,7 @@ import type {
 
 export { VisibilitySensor };
 export type {
+  VisibilitySensorPosition,
   VisibilitySensorProps,
   VisibilitySensorRef,
   VisibilitySensorThreshold,
