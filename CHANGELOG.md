@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.21...v1.5.0) (2026-12-25)
+
+### Features
+
+* add onPositionChange to report where a visible sensor is ([cfa62b9](https://github.com/JairajJangle/react-native-visibility-sensor/commit/cfa62b92f89a8e9a2d583e7eb921e79c233c38f8))
+
 ## [1.4.21](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.20...v1.4.21) (2026-12-25)
 
 ### Bug Fixes
