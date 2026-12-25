@@ -1,3 +1,9 @@
+## [1.4.21](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.20...v1.4.21) (2026-12-25)
+
+### Bug Fixes
+
+* recheck visibility after the window size changes ([22da9ab](https://github.com/JairajJangle/react-native-visibility-sensor/commit/22da9ab7c0b10d345b578de180ea6b81ee3d0670))
+
 ## [1.4.20](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.19...v1.4.20) (2026-12-23)
 
 ### Bug Fixes
