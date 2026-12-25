@@ -438,6 +438,23 @@ describe('measuring', () => {
     expect(measure).toHaveBeenCalledTimes(2);
   });
 
+  it('applies a threshold that changes during a pending measurement', async () => {
+    const { measure, onChange, update } = await mountSensor({
+      ...INSIDE,
+      y: 700,
+    });
+    await advance(0);
+    let resolve: MeasureCallback | undefined;
+    measure.mockImplementationOnce((callback) => {
+      resolve = callback;
+    });
+    await advance(DEFAULT_INTERVAL);
+    await update({ threshold: { top: 200 } });
+    await act(async () => resolve!(0, 0, 200, 100, 0, 700));
+
+    expect(onChange.mock.calls).toEqual([[true], [false]]);
+  });
+
   it('ignores a measurement that resolves after unmount', async () => {
     const { measure, onChange, unmount } = await mountSensor(INSIDE);
     let resolve: MeasureCallback | undefined;
