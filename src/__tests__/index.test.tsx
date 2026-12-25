@@ -218,6 +218,109 @@ describe('onChange', () => {
   });
 });
 
+describe('window change', () => {
+  const resizeTo = (width: number, height: number) =>
+    act(async () => {
+      const window = { ...WINDOW, width, height };
+      Dimensions.set({ window, screen: window });
+    });
+
+  it('reports a view that stays in place and is no longer visible', async () => {
+    const { onChange } = await mountSensor({ ...INSIDE, y: 700 });
+    await advance(0);
+    await resizeTo(800, 400);
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('reports a view that stays in place and becomes visible', async () => {
+    const { onChange } = await mountSensor(BELOW);
+    await advance(0);
+    await resizeTo(400, 1000);
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onChange.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it('updates the percentage of a view that stays in place', async () => {
+    const onPercentChange = jest.fn();
+    await mountSensor({ ...INSIDE, y: 700 }, { onPercentChange });
+    await advance(0);
+    await resizeTo(400, 725);
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onPercentChange.mock.calls).toEqual([[100], [25]]);
+  });
+
+  it('does not repeat an unchanged result', async () => {
+    const onPercentChange = jest.fn();
+    const { onChange } = await mountSensor(INSIDE, { onPercentChange });
+    await advance(0);
+    await resizeTo(800, 400);
+    await advance(DEFAULT_INTERVAL * 5);
+
+    expect(onChange.mock.calls).toEqual([[true]]);
+    expect(onPercentChange.mock.calls).toEqual([[100]]);
+  });
+
+  it('uses a measurement from after the change', async () => {
+    const { onChange, measure, moveTo } = await mountSensor(INSIDE);
+    await advance(0);
+    let resolve: MeasureCallback | undefined;
+    measure.mockImplementationOnce((callback) => {
+      resolve = callback;
+    });
+    await advance(DEFAULT_INTERVAL);
+    await resizeTo(800, 50);
+    // The pending measurement still has the position from before the change
+    await act(async () => resolve!(0, 0, 200, 100, 0, 100));
+    expect(onChange.mock.calls).toEqual([[true]]);
+
+    moveTo({ ...INSIDE, y: 20 });
+    await advance(DEFAULT_INTERVAL);
+    expect(onChange.mock.calls).toEqual([[true]]);
+  });
+
+  it('checks again when the next measurement starts before the check', async () => {
+    const { onChange, measure } = await mountSensor({ ...INSIDE, y: 700 });
+    await advance(0);
+    await resizeTo(800, 400);
+    // Two intervals pass before React can render the first result
+    let resolve: MeasureCallback | undefined;
+    measure
+      .mockImplementationOnce((callback) => callback(0, 0, 200, 100, 0, 700))
+      .mockImplementationOnce((callback) => {
+        resolve = callback;
+      });
+    await advance(DEFAULT_INTERVAL * 2);
+    await act(async () => resolve!(0, 0, 200, 100, 0, 700));
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('applies a change that happened while the sensor was disabled', async () => {
+    const { onChange, update } = await mountSensor({ ...INSIDE, y: 700 });
+    await advance(0);
+    await update({ disabled: true });
+    await resizeTo(800, 400);
+    await update({ disabled: false });
+    await advance(DEFAULT_INTERVAL);
+
+    expect(onChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('stays silent for a view that has no layout yet', async () => {
+    const { onChange } = await mountSensor({ x: 0, y: 0, width: 0, height: 0 });
+    await advance(DEFAULT_INTERVAL);
+    await resizeTo(800, 400);
+    await advance(DEFAULT_INTERVAL * 5);
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
 describe('threshold', () => {
   it.each([
     ['top', { ...INSIDE, y: 750 }, { ...INSIDE, y: 751 }],
