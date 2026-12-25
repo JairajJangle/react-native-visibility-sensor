@@ -8,8 +8,11 @@ import type { View, ViewProps } from 'react-native';
 export type InnerViewRef = View & ElementRef<typeof View>;
 
 export interface VisibilitySensorProps extends ViewProps {
+  /** Called when the sensor becomes visible or hidden. */
   onChange: (visible: boolean) => void;
+  /** Called when the visible percentage of the sensor changes. */
   onPercentChange?: (percentVisible: number) => void;
+  /** Called when a visible sensor moves inside the window. Use it to find the most central item. */
   onPositionChange?: (position: VisibilitySensorPosition) => void;
   disabled?: boolean;
   triggerOnce?: boolean;
@@ -21,10 +24,11 @@ export interface VisibilitySensorRef {
   getInnerRef: () => InnerViewRef | null;
 }
 
-// Centre of the sensor inside the viewport: 0 is the top or left edge,
-// 0.5 is the middle, 1 is the bottom or right edge
+/** Centre of the sensor inside the window, after subtracting the thresholds. */
 export interface VisibilitySensorPosition {
+  /** 0 is the left edge, 0.5 the middle, 1 the right edge. */
   x: number;
+  /** 0 is the top edge, 0.5 the middle, 1 the bottom edge. */
   y: number;
 }
 
