@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.5.0...v1.5.1) (2026-12-25)
+
+### Bug Fixes
+
+* apply threshold changes made during a measurement ([6b16199](https://github.com/JairajJangle/react-native-visibility-sensor/commit/6b1619969614b257f7a6595e54de88f116db568f))
+
 ## [1.5.0](https://github.com/JairajJangle/react-native-visibility-sensor/compare/v1.4.21...v1.5.0) (2026-12-25)
 
 ### Features
